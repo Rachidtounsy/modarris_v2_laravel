@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /admin
+Disallow: /partner
+Disallow: /login
+Disallow: /register
+Disallow: /forgot
+Disallow: /profile
+Disallow: /quiz
+Disallow: /results
+Disallow: /weak
+Allow: /
+
+Sitemap: https://modarris.net/sitemap.xml
