@@ -1,0 +1,36 @@
+@extends('layouts.app')
+@section('title', 'النتيجة')
+@section('noindex', '1')
+@section('content')
+  <div class="box center result">
+    <div class="ring {{ $pct >= 50 ? 'good' : 'bad' }}" style="--p:{{ $pct }}"><span>{{ $pct }}%</span></div>
+    <h1>{{ $score }} / {{ $total }}</h1>
+    @if(in_array($mode, ['official', 'generated', 'free']))
+      <p class="note20">النقطة: <b>{{ note20($score, $total) }}</b> / 20 · <span class="{{ $pct >= 50 ? 'good' : 'bad' }}">{{ $pct >= 50 ? 'ناجح ✅' : 'لم تبلغ معدل النجاح (50%)' }}</span></p>
+      @if(count($parts) > 1)<div class="parts">
+        @foreach($parts as $lab => $pp)<div class="list-item"><span>{{ $lab }}</span><b class="{{ $pp['ok'] * 2 >= $pp['n'] ? 'good' : 'bad' }}">{{ $pp['ok'] }}/{{ $pp['n'] }}</b></div>@endforeach
+      </div>@endif
+    @endif
+    <p class="muted">{{ $mode === 'generated' ? 'نموذج امتحان مولّد' : $s['name'] . ' · ' . mode_label($mode) }}</p>
+    <p>{{ $pct >= 80 ? 'ممتاز! واصل على هذا المستوى 👏' : ($pct >= 50 ? 'نتيجة جيدة، راجع الأخطاء أسفله.' : 'تحتاج مزيدا من المراجعة، اقرأ التفسيرات بتمعن.') }}</p>
+    <div class="row center-row">
+      <a class="btn" href="{{ url($again) }}">{{ in_array($mode, ['official', 'free']) ? 'إعادة الامتحان' : ($mode === 'generated' ? 'توليد نموذج جديد' : 'أسئلة جديدة') }}</a>
+      @if($mode === 'free')<a class="btn ghost" href="{{ url('free-test') }}">صفحة الاختبار المجاني</a>@else<a class="btn ghost" href="{{ url('results') }}">كل نتائجي</a>@endif
+    </div>
+  </div>
+  <h2 class="h">التصحيح والتفسير</h2>
+  @foreach($questions as $n => $qq)
+    <div class="qcard {{ $qq['ok'] ? 'is-ok' : 'is-no' }}">
+      <div class="qhead"><span class="qn">{{ $n + 1 }}</span><p>{!! nl2br(e($qq['question'])) !!}</p></div>
+      <div class="choices">
+        @foreach($qq['choices'] as $c)
+          @php $cls = $c['is_correct'] ? 'ok' : ($c['id'] == $qq['picked'] ? 'no' : ''); @endphp
+          <div class="choice {{ $cls }}">{{ $c['text'] }}@if($c['id'] == $qq['picked']) <small>(جوابك)</small>@endif</div>
+        @endforeach
+        @if(!$qq['picked'])<p class="muted small">لم تُجب عن هذا السؤال.</p>@endif
+      </div>
+      @if($qq['explanation'])<div class="expl"><b>التفسير:</b> {!! nl2br(e($qq['explanation'])) !!}</div>@endif
+      {!! report_button($qq['id']) !!}
+    </div>
+  @endforeach
+@endsection

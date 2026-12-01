@@ -28,7 +28,7 @@ class Sitemap
 
         $latestArticle = self::d(qv('SELECT MAX(COALESCE(publish_at, created_at)) FROM articles a WHERE ' . article_published_sql('a')));
         $page = fn(string $view) => ($f = resource_path('views/site/' . $view . '.blade.php')) && is_file($f) ? date('Y-m-d', filemtime($f)) : null;
-        $add('/', $latestArticle ?: null);
+        $out[] = ['loc' => rtrim(url('/'), '/') . '/', 'lastmod' => $latestArticle ?: null];
         $add('about', $page('about'));
         $add('articles', $latestArticle);
         $add('library', self::d(qv("SELECT MAX(created_at) FROM library_docs WHERE access = 'public'")));

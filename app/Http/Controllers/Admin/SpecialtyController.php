@@ -63,7 +63,7 @@ class SpecialtyController extends Controller
         $id = (int)$r->input('id', 0);
         $row = $id ? q1('SELECT * FROM specialties WHERE id = ?', [$id]) : null;
         if ($act === 'add') {
-            $name = trim((string)$r->input('name', '')); $grp = trim((string)$r->input('grp', ''));
+            $name = trim((string)$r->input('name', '')); $grp = mb_substr(trim((string)$r->input('grp', '')), 0, 40);
             if ($name === '') flash('اكتب اسم التخصص', 'err');
             elseif (mb_strlen($name) > 80) flash('اسم التخصص طويل (80 حرفا كحد أقصى)', 'err');
             elseif (q1('SELECT id FROM specialties WHERE name = ?', [$name])) flash('هذا التخصص موجود', 'err');
@@ -73,7 +73,7 @@ class SpecialtyController extends Controller
                 flash('تمت إضافة التخصص');
             }
         } elseif ($act === 'save' && $row) {
-            $name = trim((string)$r->input('name', '')); $grp = trim((string)$r->input('grp', '')); $ord = (int)$r->input('sort_order', 0);
+            $name = trim((string)$r->input('name', '')); $grp = mb_substr(trim((string)$r->input('grp', '')), 0, 40); $ord = (int)$r->input('sort_order', 0);
             $active = $r->input('active') ? 1 : 0;
             if ($name === '') { flash('الاسم إجباري', 'err'); return $back; }
             if (mb_strlen($name) > 80) { flash('اسم التخصص طويل (80 حرفا كحد أقصى)', 'err'); return $back; }
