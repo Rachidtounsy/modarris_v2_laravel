@@ -24,8 +24,8 @@
       <small class="muted">تظهر لك الموارد الخاصة بتخصصك والموارد العامة. لتغيير التخصص لاحقا تواصل مع الإدارة.</small>
     </label>
     @endif
-    <label>كود الشريك / المؤثر (اختياري)<input name="partner_code" value="{{ $d['partner_code'] }}" maxlength="40" dir="ltr" autocomplete="off" placeholder="مثال: CODE10">
-      <small class="muted">إن وصلك كود من أحد شركائنا أو المؤثرين فاكتبه هنا، وإلا اترك الحقل فارغا.</small></label>
+    <label>كود التخفيض (اختياري)<input name="partner_code" value="{{ $d['partner_code'] }}" maxlength="40" dir="ltr" autocomplete="off" placeholder="مثال: CODE10">
+      <small class="muted">إن كان عندك كود تخفيض فاكتبه هنا، وإلا اترك الحقل فارغا.</small></label>
     <div class="two">
       <label>كلمة المرور<input type="password" name="password" required minlength="6"></label>
       <label>تأكيد كلمة المرور<input type="password" name="password2" required></label>
