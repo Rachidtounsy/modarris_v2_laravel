@@ -101,7 +101,7 @@ function gen_dynamic_profiles($skip) {
 function gen_pool_count($ids) { $ids = array_values(array_filter(array_map('intval', $ids))); return $ids ? (int)q('SELECT COUNT(*) FROM questions WHERE section_id IN (' . implode(',', $ids) . ')')->fetchColumn() : 0; }
 function gen_exam_for($spec = 'islamic', $sub = 'all') {
     $P = gen_visible_profiles();
-    if (!$P) return ['qids' => [], 'parts' => [], 'sid' => 0, 'minutes' => GEN_EXAM_MINUTES, 'query' => '', 'label' => ''];
+    if (!$P) return ['qids' => [], 'parts' => [], 'sid' => 0, 'minutes' => (int)config('modarris.gen_exam_minutes'), 'query' => '', 'label' => ''];
     if (!isset($P[$spec])) $spec = array_key_first($P);   // تخصص غير متاح له: يُوجَّه إلى أول تخصص متاح
     $p = $P[$spec]; if ($spec === 'primary' && !isset($p['subs'][$sub])) $sub = 'all';
     $qids = []; $parts = [];
@@ -110,6 +110,6 @@ function gen_exam_for($spec = 'islamic', $sub = 'all') {
         foreach ($ids as $i) { $parts[$i] = $part['name']; $qids[] = $i; }
     }
     $nparts = max(1, $spec === 'primary' ? ($sub === 'all' ? 4 : 1) : 1);
-    return ['qids' => $qids, 'parts' => $parts, 'sid' => (int)$p['sid'](), 'minutes' => GEN_EXAM_MINUTES * $nparts,
+    return ['qids' => $qids, 'parts' => $parts, 'sid' => (int)$p['sid'](), 'minutes' => (int)config('modarris.gen_exam_minutes') * $nparts,
             'query' => 'mode=generated&spec=' . $spec . ($spec === 'primary' ? '&sub=' . $sub : ''), 'label' => $p['label']];
 }
