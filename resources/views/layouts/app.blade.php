@@ -1,4 +1,5 @@
 @php
+    $USER = $USER ?? \App\Support\Ctx::$user;   // صفحات الأخطاء (404) تُعرض بلا middleware
     $siteName = config('modarris.name'); $siteEn = config('modarris.name_en');
     $pageTitle = trim($__env->yieldContent('title'));
     $fullTitle = $pageTitle !== '' ? $pageTitle . ' | ' . $siteName : $siteName . ' | ' . $siteEn;
