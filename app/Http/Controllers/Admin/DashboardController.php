@@ -18,6 +18,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'c' => Analytics::cards(),
             'funnel' => Analytics::funnel(),
+            'disc' => Analytics::discounts(),
             'top' => Analytics::performers('desc', $min, $ps),
             'bottom' => Analytics::performers('asc', $min, $ps),
             'min' => $min, 'ps' => $ps,

@@ -41,6 +41,7 @@ class LoginController extends Controller
                     flash('⚠️ كلمة مرور المدير ما تزال الافتراضية (admin123). غيّرها الآن من هنا قبل أي شيء.', 'err');
                     return redirect(url('profile'));
                 }
+                if ($u['role'] !== 'admin' && ($back = session()->pull('open_return'))) return redirect(url($back));   // عودة إلى امتحان مفتوح
                 return redirect(url($u['role'] === 'admin' ? 'admin' : 'prep'));
             }
             if (!$archived) {

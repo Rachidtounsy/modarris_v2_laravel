@@ -92,14 +92,14 @@
   </div>
   <div class="lp-offer hot">
     <h3>⭐ الاشتراك</h3>
-    <div class="lp-price">{{ $price }} درهم فقط</div>
+    <div class="lp-price">@if(price_for() < $price)<s class="muted">{{ $price }}</s> @endif{{ price_for() }} درهم فقط</div>
     <ul>
       <li>كل الأسئلة والامتحانات الرسمية الخاصة بتخصصك</li>
       <li>توليد نماذج امتحانات غير محدود</li>
       <li>الكتب والملخصات</li>
       <li>تتبع النتائج ونقاط الضعف</li>
     </ul>
-    <a class="btn full" target="_blank" rel="noopener" href="{{ wa_link(admin_whatsapp(), 'السلام عليكم، أرغب في الاشتراك في منصة ' . config('modarris.name') . '.') }}">اشترك عبر واتساب</a>
+    <a class="btn full" target="_blank" rel="noopener" href="{{ activation_link('السلام عليكم، أرغب في الاشتراك في منصة') }}">اشترك عبر واتساب</a>
   </div>
 </div>
 

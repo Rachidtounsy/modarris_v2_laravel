@@ -4,14 +4,16 @@
 @section('content')
 @php
     $name = config('modarris.name');
-    $wa = fn($t) => wa_link(admin_whatsapp(), $t . "\nالاسم: {$USER['full_name']}\nالبريد: {$USER['email']}");
+    $wa = fn($t) => wa_link(admin_whatsapp(), $t . "\nالاسم: {$USER['full_name']}\nالبريد: {$USER['email']}");   // رسائل غير الاشتراك (تعطيل...)
+    $price = price_for(); $disc = user_discount();
 @endphp
 @if($state === 'expired')
   <div class="box center pending">
     <div class="big">⌛</div>
     <h1>انتهى اشتراكك</h1>
     <p>انتهى اشتراكك السنوي بتاريخ <b>{{ fdate($USER['expires_at']) }}</b>. لتجديده سنة كاملة تواصل مع الإدارة.</p>
-    <a class="btn wa" target="_blank" href="{{ $wa("السلام عليكم، أرغب في تجديد اشتراكي السنوي في منصة {$name}.") }}">تجديد الاشتراك عبر واتساب</a>
+    <p>الاشتراك السنوي: <b>{{ $price }} درهم</b>@if($disc) <small class="muted">(بعد تخفيض {{ $disc['pct'] + 0 }}% بكود {{ $disc['code'] }})</small>@endif</p>
+    <a class="btn wa" target="_blank" href="{{ activation_link('السلام عليكم، أرغب في تجديد اشتراكي السنوي في منصة') }}">تجديد الاشتراك عبر واتساب ({{ $price }} درهم)</a>
   </div>
 @elseif($state === 'disabled')
   <div class="box center pending">
@@ -32,7 +34,7 @@
       <li>تتحقق الإدارة من الطلب وتفعّل حسابك من لوحة التحكم.</li>
       <li>بعد التفعيل، حدّث هذه الصفحة لتدخل إلى بنك الأسئلة والاختبارات.</li>
     </ol>
-    <a class="btn wa" target="_blank" href="{{ $wa("السلام عليكم،\nأرجو تفعيل حسابي في منصة {$name} (" . config('modarris.name_en') . ').') }}">إرسال طلب التفعيل عبر واتساب</a>
+    <a class="btn wa" target="_blank" href="{{ activation_link('السلام عليكم، أرجو تفعيل حسابي في منصة') }}">إرسال طلب التفعيل عبر واتساب</a>
     <p class="muted small">ملاحظة: إرسال الرسالة لا يفعّل الحساب تلقائيا، التفعيل يتم من طرف الإدارة.</p>
   </div>
 @endif

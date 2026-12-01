@@ -11,13 +11,16 @@
             ['admin/users', '👥', 'المستخدمون', $pendingCount],
             ['admin/online', '🟢', 'المتصلون الآن'],
             ['admin/partners', '🤝', 'الشركاء'],
+            ['admin/coupons', '🏷️', 'كوبونات التخفيض'],
             ['admin/user-progress', '📈', 'تطور نتائج مستخدم'],
             ['admin/spec-check', '🔍', 'فحص رؤية مستخدم'],
         ],
         'العروض والتفعيل' => [
             ['admin/trial', '🎁', 'فترة التجربة'],
             ['admin/offer', '⚡', 'عرض محدود'],
+            ['admin/offers-report', '📊', 'تحليل العروض المحدودة'],
             ['admin/free-test', '🎯', 'الاختبار المجاني'],
+            ['admin/exam-dates', '⏳', 'تواريخ المباريات'],
         ],
         'المحتوى' => [
             ['admin/articles', '📰', 'المقالات'],

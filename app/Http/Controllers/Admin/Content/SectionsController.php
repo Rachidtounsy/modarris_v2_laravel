@@ -40,6 +40,7 @@ class SectionsController extends Controller
         $parent = (int)$r->input('parent_id', 0) ?: null;
         $ord = (int)$r->input('sort_order', 0);
         $min = (int)$r->input('exam_minutes', 0) ?: null;   // مدة الامتحان الرسمي (فارغ = قسم عادي)
+        $open = ($min && $r->input('open_access')) ? 1 : 0;   // امتحان مفتوح للجميع (للأقسام التي لها مدة فقط)
         $lv = array_values(array_intersect(array_keys(LEVELS), (array)$r->input('levels', [])));
         $level = (!$lv || count($lv) === count(LEVELS)) ? 'all' : implode(',', $lv);
         $pickSp = array_values(array_intersect((array)$r->input('specs', []), array_column(specialties_all(), 'name')));
@@ -47,10 +48,10 @@ class SectionsController extends Controller
         if ($id && $parent && in_array($parent, descendants($id))) $parent = null;   // منع جعل القسم ابنا لنفسه
         if ($name === '') flash('أدخل اسم القسم', 'err');
         elseif ($id) {
-            q('UPDATE sections SET name=?, description=?, parent_id=?, sort_order=?, exam_minutes=?, level=?, specialty=? WHERE id=?', [$name, $desc, $parent, $ord, $min, $level, $spec, $id]);
+            q('UPDATE sections SET name=?, description=?, parent_id=?, sort_order=?, exam_minutes=?, open_access=?, level=?, specialty=? WHERE id=?', [$name, $desc, $parent, $ord, $min, $open, $level, $spec, $id]);
             flash('تم تعديل القسم');
         } else {
-            q('INSERT INTO sections (name, description, parent_id, sort_order, exam_minutes, level, specialty) VALUES (?,?,?,?,?,?,?)', [$name, $desc, $parent, $ord, $min, $level, $spec]);
+            q('INSERT INTO sections (name, description, parent_id, sort_order, exam_minutes, open_access, level, specialty) VALUES (?,?,?,?,?,?,?,?)', [$name, $desc, $parent, $ord, $min, $open, $level, $spec]);
             flash('تمت إضافة القسم');
         }
         if ($r->input('specs_present') && $name !== '') save_specs_from_post('section', $id ?: (int)\DB::connection()->getPdo()->lastInsertId());
@@ -67,7 +68,8 @@ class SectionsController extends Controller
             $dc = count(section_docs($s['id']));
             $h .= '<li><div class="tree-item"><span><b>' . e($s['name']) . '</b> <small class="muted">' . q_count($s['id']) . ' سؤال</small>'
                 . (isset(res_spec_map('section')[(int)$s['id']]) ? ' ' . spec_tags('section', $s['id']) : '')
-                . ($s['exam_minutes'] ? ' <span class="tag">📝 امتحان ' . (int)$s['exam_minutes'] . ' د</span>' : '') . '</span>'
+                . ($s['exam_minutes'] ? ' <span class="tag">📝 امتحان ' . (int)$s['exam_minutes'] . ' د</span>' : '')
+                . (!empty($s['open_access']) ? ' <span class="tag">🌐 مفتوح للجميع</span>' : '') . '</span>'
                 . '<span class="actions">'
                 . '<a class="btn sm ghost" href="' . url('admin/sections?parent=' . $s['id']) . '">+ فرعي</a>'
                 . '<a class="btn sm ghost" href="' . url('admin/questions?section=' . $s['id']) . '">الأسئلة</a>'

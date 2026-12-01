@@ -63,6 +63,7 @@ fbq('init','{{ $px }}');fbq('track','PageView');
       @php
         $links = ['/' => 'الرئيسية', 'library' => 'المكتبة', 'articles' => 'المقالات', 'prep' => 'الاستعداد للمباراة', 'exams' => 'الامتحانات الرسمية', 'generate' => 'توليد امتحان'];
         if (can_practice()) $links['results'] = 'نتائجي';
+        if ($USER) $links['dashboard'] = 'لوحتي';
       @endphp
       @foreach($links as $path => $label)
         <a href="{{ url($path) }}"@if(($path === '/' && request()->is('/')) || ($path !== '/' && request()->is($path, $path . '/*'))) class="on"@endif>{{ $label }}</a>
@@ -86,7 +87,7 @@ fbq('init','{{ $px }}');fbq('track','PageView');
 <div class="alert info" id="tempbar" data-left="{{ (int)$USER['active_left'] }}">⏱ تفعيل مؤقت لحسابك: متبقي <b id="tpl" dir="ltr">--:--</b> — للاستمرار بعده تواصل مع الإدارة لتفعيل اشتراكك.</div>
 @endif
 @if(in_trial())
-<div class="alert info" id="trialbar" data-left="{{ (int)trial_left() }}">🎁 فترتك التجريبية: متبقي <b id="tl" dir="ltr">--:--</b> — تدرّب على الأسئلة والامتحانات الآن. الملفات والتحميل بعد تفعيل الاشتراك. <a href="{{ wa_link(admin_whatsapp(), "السلام عليكم، أرغب في تفعيل حسابي في منصة {$siteName}.\nالاسم: {$USER['full_name']}\nالبريد: {$USER['email']}") }}" target="_blank" rel="noopener"><b>طلب التفعيل</b></a></div>
+<div class="alert info" id="trialbar" data-left="{{ (int)trial_left() }}">🎁 فترتك التجريبية: متبقي <b id="tl" dir="ltr">--:--</b> — تدرّب على الأسئلة والامتحانات الآن. الملفات والتحميل بعد تفعيل الاشتراك. <a href="{{ activation_link() }}" target="_blank" rel="noopener"><b>طلب التفعيل</b></a></div>
 @endif
 @if(($USER && !empty($USER['active_until']) && (int)($USER['active_left'] ?? 0) > 0) || in_trial())
 <script>(function(){['tempbar:tpl','trialbar:tl'].forEach(function(p){var a=p.split(':'),b=document.getElementById(a[0]);if(!b)return;var s=parseInt(b.dataset.left,10),t=document.getElementById(a[1]);function f(){if(s<=0){location.reload();return}var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;t.textContent=(h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');s--;}f();setInterval(f,1000);});})();</script>

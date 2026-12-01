@@ -52,7 +52,7 @@ class TrialController extends Controller
                 case 'end': q('UPDATE users SET trial_until = NOW() - INTERVAL 1 SECOND WHERE id = ?', [$id]); flash('تم إنهاء التجربة لـ ' . $name); break;
                 case 'reset': q('UPDATE users SET trial_until = NULL, trial_started_at = NULL WHERE id = ?', [$id]); flash('أُعيد ضبط التجربة (تبدأ من جديد عند أول دخول)'); break;
                 case 'activate':
-                    activate_user($id, 'paid');
+                    activate_user($id, 'paid', 365, (float)price_for(q1('SELECT id, partner_id FROM users WHERE id = ?', [$id])));
                     session()->put('notify', $id);
                     flash('تم تفعيل حساب ' . $name . ' لمدة سنة (مدفوع)');
                     break;

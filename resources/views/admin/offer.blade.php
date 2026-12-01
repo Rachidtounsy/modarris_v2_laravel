@@ -3,7 +3,7 @@
 @section('admin')
 @php $dur = fn($sec) => (intdiv($sec, 3600) ? intdiv($sec, 3600) . ' س ' : '') . intdiv($sec % 3600, 60) . ' د'; @endphp
 <div class="box">
-  <h2>⚡ العرض المحدود</h2>
+  <h2>⚡ العرض المحدود <a class="btn sm" href="{{ url('admin/offers-report') }}">📊 تحليل العروض</a></h2>
   <p class="muted">تفتح «نافذة» لوقت محدد (مثلا ساعتان). كل حساب <b>في الانتظار</b> يدخل إلى المنصة خلالها يتدرب لمدة معينة (مثلا 40 دقيقة) تُحسب من <b>أول دخول له لقسم محمي</b>، ولا تتجاوز نهاية العرض.
     الافتراضي: <b>تدريب فقط</b> (الأسئلة والامتحانات والاختبارات) بلا فتح أي كتاب أو ملف؛ وبخيار «السماح بمشاهدة الكتب» يشاهدونها بلا تحميل. لا حاجة لإرسال أي رسالة. لا يستفيد الحساب من العرض نفسه مرتين، ومن لم يدخل قبل نهاية العرض لا يدخل.</p>
   @if($o)
@@ -26,6 +26,7 @@
     <label>مدة العرض (النافذة)
       <span class="row"><input type="number" name="window" min="1" value="2" style="width:110px"><select name="unit" style="width:110px"><option value="h">ساعات</option><option value="m">دقائق</option></select></span></label>
     <label>مدة كل مستخدم (بالدقائق) <input type="number" name="per_user" min="1" max="1440" value="40" style="width:140px"></label>
+    <label style="grid-column:1/-1">ملاحظة (اختيارية، للتحليل فقط) <input name="note" maxlength="255" placeholder="مثال: عرض ما قبل المباراة"></label>
     <label class="check" style="grid-column:1/-1"><input type="checkbox" name="files" value="1"> <b>السماح بمشاهدة الكتب والملفات (بلا تحميل)</b> خلال العرض. بدونها: أسئلة وامتحانات واختبارات فقط، والكتب للمشتركين.</label>
     <button class="btn" @if($o) onclick="return confirm('يوجد عرض جارٍ. بدء عرض جديد يسمح لمن استفاد من العرض السابق بالاستفادة مجددا. متابعة؟')" @endif>▶ بدء العرض</button>
   </form>

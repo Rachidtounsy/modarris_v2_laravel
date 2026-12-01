@@ -18,6 +18,15 @@ class RegisterController extends Controller
         return strtoupper(mb_substr(preg_replace('/[^\p{L}\p{N}_\-]/u', '', trim((string)$code)), 0, 40));
     }
 
+    /** كوبون عام صالح: مفعّل، لم ينتهِ، ولم يبلغ أقصى عدد استعمالات */
+    private function validCoupon(string $code): ?array
+    {
+        $c = q1('SELECT * FROM coupons WHERE UPPER(code) = ? AND active = 1 AND (valid_until IS NULL OR valid_until >= CURDATE())', [strtoupper($code)]);
+        if (!$c) return null;
+        if ($c['max_uses'] !== null && (int)qv('SELECT COUNT(*) FROM users WHERE coupon_id = ?', [$c['id']]) >= (int)$c['max_uses']) return null;
+        return $c;
+    }
+
     public function show(Request $r)
     {
         if (auth_user()) return redirect(url('prep'));
@@ -52,10 +61,12 @@ class RegisterController extends Controller
 
         // كود الشريك اختياري: الصحيح يُربط بالمستخدم، وغير الصحيح يُتجاهل ولا يمنع التسجيل
         $partner = $d['partner_code'] !== '' ? partner_by_code($d['partner_code']) : null;
-        $badCode = $d['partner_code'] !== '' && !$partner;
+        // وإن لم يكن كود شريك فقد يكون كوبونا عاما للمنصة (بلا عمولة)
+        $coupon = ($d['partner_code'] !== '' && !$partner) ? $this->validCoupon($d['partner_code']) : null;
+        $badCode = $d['partner_code'] !== '' && !$partner && !$coupon;
 
-        q('INSERT INTO users (full_name, email, phone, password, privacy_at, partner_id, partner_code) VALUES (?,?,?,?,NOW(),?,?)',
-            [$d['full_name'], $d['email'], $d['phone'], password_hash($pass, PASSWORD_DEFAULT), $partner['id'] ?? null, $partner['code'] ?? null]);
+        q('INSERT INTO users (full_name, email, phone, password, privacy_at, partner_id, partner_code, coupon_id, coupon_code) VALUES (?,?,?,?,NOW(),?,?,?,?)',
+            [$d['full_name'], $d['email'], $d['phone'], password_hash($pass, PASSWORD_DEFAULT), $partner['id'] ?? null, $partner['code'] ?? null, $coupon['id'] ?? null, $coupon['code'] ?? null]);
         $uid = (int)\Illuminate\Support\Facades\DB::connection()->getPdo()->lastInsertId();
         session()->forget('ref');
         session(['uid' => $uid]);
@@ -69,6 +80,7 @@ class RegisterController extends Controller
             : 'تم إنشاء حسابك بنجاح! الخطوة التالية: أرسل طلب التفعيل عبر واتساب.';
         if ($badCode) $msg .= ' (كود التخفيض المُدخل غير صالح فتم تجاهله، ولا يؤثر ذلك على حسابك.)';
         flash($msg);
+        if ($back = session()->pull('open_return')) return redirect(url($back));   // عودة إلى امتحان مفتوح
         return redirect(url('prep'));
     }
 

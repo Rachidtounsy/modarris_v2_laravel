@@ -193,6 +193,7 @@ function offer_try_grant() {
                     WHERE id = ? AND status = 'pending' AND archived_at IS NULL AND (offer_claimed IS NULL OR offer_claimed <> ?)",
                 [$o['id'], $o['minutes'], $o['until'], $o['minutes'], $o['until'], (int)$u['id'], $o['id']])->rowCount();
             if ($n) {
+                offer_log_claim((int)$u['id'], (int)$o['id']);
                 $row = q('SELECT status, expires_at, active_until, TIMESTAMPDIFF(SECOND, NOW(), active_until) AS active_left FROM users WHERE id = ?', [(int)$u['id']])->fetch();
                 foreach ($row as $k => $v) Ctx::$user[$k] = $v;
             }
@@ -203,9 +204,14 @@ function offer_try_grant() {
                 WHERE id = ? AND status = 'pending' AND archived_at IS NULL AND (offer_claimed IS NULL OR offer_claimed <> ?)",
             [$o['id'], $o['minutes'], $o['until'], (int)$u['id'], $o['id']])->rowCount();
         unset(Ctx::$cache['trial'][(int)$u['id']]);
+        if ($n) offer_log_claim((int)$u['id'], (int)$o['id']);
         return $n > 0;
     } catch (Throwable $e) {}
     return false;
+}
+/** سجل من استفاد من كل عرض محدود (لتحليل الحملات) */
+function offer_log_claim(int $uid, int $offerId): void {
+    try { q('INSERT INTO offer_claims (user_id, offer_id, claimed_at, specialty) SELECT id, ?, NOW(), specialty FROM users WHERE id = ?', [$offerId, $uid]); } catch (Throwable $e) {}
 }
 function offer_was_claimed() {
     $u = Ctx::$user; if (!$u) return false;
@@ -503,4 +509,30 @@ function log_download($src, $docId, $title, $specialty = '') {
 function partner_by_code(?string $code): ?array {
     $code = strtoupper(trim((string)$code)); if ($code === '') return null;
     return q1('SELECT * FROM partners WHERE UPPER(code) = ? AND active = 1', [$code]);
+}
+
+
+/* ---------- كوبونات التخفيض والثمن (الثمن يقرأ دائما من إعدادات المدير) ---------- */
+/** كود التخفيض الخاص بمستخدم: كود شريك أو كوبون عام. يعيد ['code','pct','kind'] أو null */
+function user_discount(?array $u = null): ?array {
+    $u = $u ?: Ctx::$user; if (!$u) return null;
+    $row = q1('SELECT partner_id, partner_code, coupon_id, coupon_code FROM users WHERE id = ?', [(int)$u['id']]);
+    if (!$row) return null;
+    if (!empty($row['partner_id'])) { $p = q1('SELECT code, discount_pct FROM partners WHERE id = ?', [$row['partner_id']]); if ($p && (float)$p['discount_pct'] > 0) return ['code' => $p['code'], 'pct' => (float)$p['discount_pct'], 'kind' => 'partner']; }
+    if (!empty($row['coupon_id'])) { $c = q1('SELECT code, discount_pct FROM coupons WHERE id = ?', [$row['coupon_id']]); if ($c && (float)$c['discount_pct'] > 0) return ['code' => $c['code'], 'pct' => (float)$c['discount_pct'], 'kind' => 'coupon']; }
+    return null;
+}
+function price_for(?array $u = null): int { $d = user_discount($u); $p = sub_price(); return $d ? (int)round($p * (100 - $d['pct']) / 100) : $p; }
+/** رابط واتساب لطلب التفعيل/التجديد: يتضمن الاسم والبريد والثمن (بعد التخفيض إن وُجد) وكود التخفيض */
+function activation_link(string $intro = 'السلام عليكم، أرغب في تفعيل حسابي في منصة', ?array $u = null): string {
+    $u = $u ?: Ctx::$user; $name = config('modarris.name'); $d = user_discount($u);
+    $msg = "$intro $name.\nالاسم: " . ($u['full_name'] ?? '') . "\nالبريد: " . ($u['email'] ?? '') . "\nالاشتراك السنوي: " . price_for($u) . ' درهم' . ($d ? " (كود التخفيض {$d['code']} − {$d['pct']}%)" : '');
+    return wa_link(admin_whatsapp(), $msg);
+}
+/** أقرب مباراة (مفعّلة) للعد التنازلي، بحسب تخصص المستخدم إن وُجد */
+function next_exams(int $limit = 3, ?string $spec = null): array {
+    $rows = qa("SELECT *, DATEDIFF(exam_date, CURDATE()) AS days_left FROM exam_dates WHERE active = 1 AND exam_date >= CURDATE() ORDER BY exam_date, sort_order, id LIMIT 20");
+    $out = [];
+    foreach ($rows as $r) { if ($r['specialty'] && $spec && $r['specialty'] !== $spec) continue; $out[] = $r; if (count($out) >= $limit) break; }
+    return $out;
 }

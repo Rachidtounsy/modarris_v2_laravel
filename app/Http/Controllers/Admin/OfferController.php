@@ -31,6 +31,7 @@ class OfferController extends Controller
             $id = (int)site_setting('offer_id', '0') + 1;
             $until = qv('SELECT DATE_ADD(NOW(), INTERVAL ? MINUTE)', [$win]);
             set_site_setting('offer_id', (string)$id); set_site_setting('offer_until', (string)$until); set_site_setting('offer_minutes', (string)$per); set_site_setting('offer_files', $files ? '1' : '0');
+            q('INSERT INTO offer_campaigns (id, started_at, until_at, minutes, with_files, note) VALUES (?, NOW(), ?, ?, ?, ?) ON DUPLICATE KEY UPDATE started_at = VALUES(started_at), until_at = VALUES(until_at), minutes = VALUES(minutes), with_files = VALUES(with_files), note = VALUES(note)', [$id, $until, $per, $files ? 1 : 0, mb_substr(trim((string)$r->input('note', '')), 0, 255)]);
             flash("بدأ العرض المحدود: مفتوح لمدة $win دقيقة، وكل حساب في الانتظار يدخل خلالها يتدرب $per دقيقة من أول دخول له (" . ($files ? 'مع مشاهدة الكتب بلا تحميل' : 'أسئلة وامتحانات فقط، بلا كتب') . ').');
         } elseif ($act === 'stop') {
             $oid0 = (int)site_setting('offer_id', '0');

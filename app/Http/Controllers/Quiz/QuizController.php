@@ -97,6 +97,10 @@ class QuizController extends Controller
                 $parts[$lab]['ok'] = ($parts[$lab]['ok'] ?? 0) + (int)$qq['ok'];
             }
         }
-        return view('quiz.result', compact('questions', 'score', 'total', 'pct', 's', 'mode', 'again', 'parts'));
+        // امتحان مفتوح لغير المشترك: النقطة فقط، والتصحيح لا يُرسَل للمتصفح أصلا
+        $locked = $mode === 'official' && !is_active() && \App\Services\Quiz\OpenExams::is((int)$quiz['sid']);
+        $wrong = $total - $score;
+        if ($locked) $questions = [];
+        return view('quiz.result', compact('questions', 'score', 'total', 'pct', 's', 'mode', 'again', 'parts', 'locked', 'wrong'));
     }
 }

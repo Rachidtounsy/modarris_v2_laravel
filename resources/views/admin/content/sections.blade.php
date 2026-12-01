@@ -16,6 +16,7 @@
       <label>وصف قصير<textarea name="description" rows="3">{{ $edit['description'] ?? '' }}</textarea></label>
       <label>الترتيب<input type="number" name="sort_order" value="{{ (int)($edit['sort_order'] ?? 0) }}"></label>
       <label>مدة الامتحان الرسمي بالدقائق <small class="muted">(اتركه فارغا للأقسام العادية؛ إذا حددته يظهر القسم في "الامتحانات الرسمية")</small><input type="number" name="exam_minutes" min="1" value="{{ $edit['exam_minutes'] ?? '' }}"></label>
+      <label class="inline"><input type="checkbox" name="open_access" value="1"{{ !empty($edit['open_access']) ? ' checked' : '' }}> امتحان مفتوح للجميع: يجتازه أي مسجّل ويحصل على نقطته، والتصحيح للمشتركين <small class="muted">(يعمل فقط مع الأقسام التي لها مدة امتحان)</small></label>
       @php $curLv = $edit ? section_levels($edit) : array_keys(LEVELS); @endphp
       <label>السلك <small class="muted">(للأقسام الرئيسية؛ يُستعمل في التصفية)</small></label>
       <div class="row">@foreach(LEVELS as $k => $v)<label class="inline"><input type="checkbox" name="levels[]" value="{{ $k }}"{{ in_array($k, $curLv) ? ' checked' : '' }}> {{ $v }}</label>@endforeach</div>

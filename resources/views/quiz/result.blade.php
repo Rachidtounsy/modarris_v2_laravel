@@ -15,9 +15,17 @@
     <p>{{ $pct >= 80 ? 'ممتاز! واصل على هذا المستوى 👏' : ($pct >= 50 ? 'نتيجة جيدة، راجع الأخطاء أسفله.' : 'تحتاج مزيدا من المراجعة، اقرأ التفسيرات بتمعن.') }}</p>
     <div class="row center-row">
       <a class="btn" href="{{ url($again) }}">{{ in_array($mode, ['official', 'free']) ? 'إعادة الامتحان' : ($mode === 'generated' ? 'توليد نموذج جديد' : 'أسئلة جديدة') }}</a>
-      @if($mode === 'free')<a class="btn ghost" href="{{ url('free-test') }}">صفحة الاختبار المجاني</a>@else<a class="btn ghost" href="{{ url('results') }}">كل نتائجي</a>@endif
+      @if($mode === 'free')<a class="btn ghost" href="{{ url('free-test') }}">صفحة الاختبار المجاني</a>@elseif(!empty($locked))<a class="btn ghost" href="{{ url('open-exams') }}">امتحانات مفتوحة أخرى</a>@else<a class="btn ghost" href="{{ url('results') }}">كل نتائجي</a>@endif
     </div>
   </div>
+  @if(!empty($locked))
+  <div class="box center">
+    <p><b>الإجابات الصحيحة:</b> <span class="good">{{ $score }}</span> · <b>الإجابات الخاطئة:</b> <span class="bad">{{ $wrong }}</span> · <b>النسبة:</b> {{ $pct }}%</p>
+    <h2>🔒 التصحيح المفصل للمشتركين</h2>
+    <p>للاطلاع على التصحيح المفصل وبقية الامتحانات الرسمية فعّل اشتراكك السنوي مقابل <b>{{ sub_price() }} درهم</b> (سنة كاملة).@if(user_discount()) <br>ثمنك بعد التخفيض: <b>{{ price_for() }} درهم</b>.@endif</p>
+    <a class="btn wa" target="_blank" rel="noopener" href="{{ activation_link() }}">تفعيل الاشتراك عبر واتساب</a>
+  </div>
+  @else
   <h2 class="h">التصحيح والتفسير</h2>
   @foreach($questions as $n => $qq)
     <div class="qcard {{ $qq['ok'] ? 'is-ok' : 'is-no' }}">
@@ -33,4 +41,5 @@
       {!! report_button($qq['id']) !!}
     </div>
   @endforeach
+  @endif
 @endsection

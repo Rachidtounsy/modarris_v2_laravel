@@ -33,6 +33,14 @@ class Analytics
         return array_map(fn($v) => $v ?? 0, $r) + ['rev' => $rev, 'x' => $x];
     }
 
+    /** توزيع المسجلين حسب كود التخفيض: كوبونات عامة / أكواد شركاء / بلا كود (استعلام واحد) */
+    public static function discounts(): array
+    {
+        $r = q1("SELECT SUM(coupon_id IS NOT NULL AND partner_id IS NULL) coupons, SUM(partner_id IS NOT NULL) partners,
+            SUM(coupon_id IS NULL AND partner_id IS NULL) none FROM users WHERE role = 'user' AND archived_at IS NULL") ?: [];
+        return ['coupons' => (int)($r['coupons'] ?? 0), 'partners' => (int)($r['partners'] ?? 0), 'none' => (int)($r['none'] ?? 0)];
+    }
+
     /** قمع التحويل: مسجّل ← جرّب تجربة/عرض ← مشترك (مدفوع) */
     public static function funnel(): array
     {

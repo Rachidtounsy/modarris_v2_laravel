@@ -60,6 +60,12 @@
   <div class="stat"><b>{{ $n($x['attempts'] ?? 0) }}</b><span>محاولة · معدل {{ $x['avg'] ?? 0 }}%</span></div>
 </div>
 
+<div class="stats">
+  <div class="stat"><b>{{ $n($disc['coupons']) }}</b><span>سجّلوا بكوبون تخفيض</span><small><a href="{{ url('admin/coupons') }}">إدارة الكوبونات</a></small></div>
+  <div class="stat"><b>{{ $n($disc['partners']) }}</b><span>سجّلوا بكود شريك</span></div>
+  <div class="stat"><b>{{ $n($disc['none']) }}</b><span>بلا كود تخفيض</span></div>
+</div>
+
 {{-- قمع التحويل --}}
 <div class="box">
   <h2 class="dash-h" style="margin-top:0">قمع التحويل</h2>

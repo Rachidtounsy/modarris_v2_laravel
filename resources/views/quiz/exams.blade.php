@@ -14,6 +14,7 @@
   <div class="alert ok">🔒 اجتياز الامتحانات متاح للحسابات المفعّلة. @if($USER)<a href="{{ url('prep') }}">فعّل حسابك</a>@else<a href="{{ url('register') }}">أنشئ حسابا</a> أو <a href="{{ url('login') }}">سجّل الدخول</a>@endif.</div>
 @endif
 
+<p class="small">🌐 <a href="{{ url('open-exams') }}">امتحانات مفتوحة للجميع</a>: اجتزها بحساب مجاني واحصل على نقطتك.</p>
 @if(!$exams)
   <div class="box center"><p class="muted">لم تتم إضافة امتحانات بعد.</p></div>
 @endif

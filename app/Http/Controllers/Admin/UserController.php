@@ -31,8 +31,13 @@ class UserController extends Controller
         $reset = null;
         if ($ri = session()->pull('reset_info')) { $ru = q1('SELECT * FROM users WHERE id = ?', [$ri['id']]); if ($ru) $reset = ['u' => $ru, 'pw' => $ri['pw']]; }
 
+        // نسبة التخفيض لكل مستخدم (كود الشريك أولا ثم الكوبون) باستعلام واحد: لاقتراح المبلغ عند التفعيل
+        $pcts = [];
+        foreach (qa('SELECT u.id, CASE WHEN p.discount_pct > 0 THEN p.discount_pct WHEN c.discount_pct > 0 THEN c.discount_pct ELSE 0 END pct
+            FROM users u LEFT JOIN partners p ON p.id = u.partner_id LEFT JOIN coupons c ON c.id = u.coupon_id WHERE u.partner_id IS NOT NULL OR u.coupon_id IS NOT NULL') as $x) $pcts[$x['id']] = (float)$x['pct'];
+
         return view('admin.users', [
-            'users' => $users, 'extra' => $extra, 'f' => $f, 's' => $s, 'sp' => $sp, 'nospec' => (bool)$r->query('nospec'),
+            'pcts' => $pcts, 'users' => $users, 'extra' => $extra, 'f' => $f, 's' => $s, 'sp' => $sp, 'nospec' => (bool)$r->query('nospec'),
             'labels' => self::LABELS, 'notify' => $notify, 'reset' => $reset,
             'filters' => ['all' => 'الكل', 'pending' => 'في الانتظار', 'active' => 'مفعّل (مشترك)', 'nopay' => 'بلا دفع (هدية / تعاون)', 'disabled' => 'معطّل',
                 'soon' => 'ينتهي خلال 30 يوما', 'expired' => 'انتهى اشتراكه', 'archived' => '🗄 الأرشيف'],
@@ -63,10 +68,10 @@ class UserController extends Controller
         $rows = [];
         foreach ($users as $u) $rows[] = [(int)$u['id'], $u['full_name'], $u['email'], (string)$u['phone'], self::LABELS[$u['status']] ?? $u['status'],
             $u['status'] === 'active' ? ($kinds[$u['activation_kind']] ?? (string)$u['activation_kind']) : '',
-            (string)($u['specialty'] ?? ''), implode('، ', $extra[$u['id']] ?? []), (string)($u['partner_code'] ?? ''),
+            (string)($u['specialty'] ?? ''), implode('، ', $extra[$u['id']] ?? []), (string)($u['partner_code'] ?: ($u['coupon_code'] ?? '')),
             (string)($u['created_at'] ?? ''), (string)($u['activated_at'] ?? ''), (string)($u['expires_at'] ?? ''), (string)($u['last_seen_at'] ?? ''), (string)($u['last_login_at'] ?? ''), (int)$u['att']];
         return xlsx_download('MODARRIS_users_' . date('Y-m-d') . '.xlsx',
-            ['#', 'الاسم', 'البريد', 'واتساب', 'الحالة', 'نوع التفعيل', 'التخصص', 'تخصصات إضافية', 'الشريك', 'تاريخ التسجيل', 'تاريخ التفعيل', 'انتهاء الاشتراك', 'آخر نشاط', 'آخر تسجيل دخول', 'محاولات'],
+            ['#', 'الاسم', 'البريد', 'واتساب', 'الحالة', 'نوع التفعيل', 'التخصص', 'تخصصات إضافية', 'كود التخفيض', 'تاريخ التسجيل', 'تاريخ التفعيل', 'انتهاء الاشتراك', 'آخر نشاط', 'آخر تسجيل دخول', 'محاولات'],
             $rows, [6, 26, 30, 16, 12, 16, 22, 26, 14, 18, 18, 16, 18, 18, 10]);
     }
 
@@ -85,6 +90,13 @@ class UserController extends Controller
         return redirect($back);
     }
 
+    /** المبلغ المدفوع: ما أدخله المدير، وإلا الثمن بعد التخفيض (كوبون أو كود شريك) */
+    private function amount($r, array $u): float
+    {
+        $a = str_replace(',', '.', trim((string)$r->input('amount', '')));
+        return is_numeric($a) && $a >= 0 && $a <= 100000 ? round((float)$a, 2) : (float)price_for($u);
+    }
+
     /** أرشفة جماعية: حسابات في الانتظار مضى على تسجيلها أكثر من N يوما */
     private function archiveOld($r)
     {
@@ -100,7 +112,7 @@ class UserController extends Controller
         $name = $u['full_name'];
         switch ($act) {
             case 'activate':   // اشتراك سنة (مدفوع)
-                activate_user($id, 'paid');
+                activate_user($id, 'paid', 365, $this->amount($r, $u));
                 session()->put('notify', $id);
                 flash('تم تفعيل حساب ' . $name . ' لمدة سنة كاملة (مدفوع)');
                 break;
@@ -111,7 +123,7 @@ class UserController extends Controller
                 flash('تم تفعيل حساب ' . $name . ' لمدة سنة بلا دفع (' . ACTIVATION_KINDS[$kind] . ')');
                 break;
             case 'renew':
-                renew_user($id);
+                renew_user($id, 365, $this->amount($r, $u));
                 session()->put('notify', $id);
                 flash('تم تجديد اشتراك ' . $name . ' لمدة سنة كاملة');
                 break;

@@ -16,15 +16,30 @@
         <a href="{{ url('articles') }}">مقالات تربوية</a>
         <a href="{{ url('prep') }}">أسئلة QCM</a>
         <a href="{{ url('exams') }}">الامتحانات الرسمية</a>
-        <a href="{{ url('articles?cat=4') }}">موارد بيداغوجية</a>
+        <a href="{{ url('library') }}">موارد بيداغوجية</a>
       </div>
     </div>
   </div>
 </section>
 
+@php
+  $cdx = \App\Support\Ctx::$cache['home_next_exam'] ??= (next_exams(1, $USER['specialty'] ?? null)[0] ?? false);
+@endphp
+@if($cdx)
+<a class="official-box link" href="{{ url($USER ? 'dashboard' : 'register') }}">
+  <div><b>⏳ باقي {{ max(0, (int)$cdx['days_left']) }} يوما على {{ $cdx['title'] }}</b>@if($cdx['approximate']) <span class="tag lock">تاريخ تقريبي</span>@endif
+    <p class="muted small">{{ $USER ? 'تابع تقدمك في لوحتك.' : 'سجّل الآن وابدأ التحضير.' }}</p></div>
+  <span class="btn sm">{{ $USER ? 'لوحتي ←' : 'ابدأ ←' }}</span>
+</a>
+@endif
 <a class="official-box link" href="{{ url('daily') }}">
   <div><b>📅 سؤال اليوم</b><p class="muted small">سؤال جديد كل يوم، جاوب وتابع سلسلة أيامك المتتالية.</p></div>
   <span class="btn sm">جاوب ←</span>
+</a>
+
+<a class="official-box link" href="{{ url('open-exams') }}">
+  <div><b>🌐 امتحانات مفتوحة للجميع</b><p class="muted small">اجتز امتحانا رسميا بحساب مجاني واحصل على نقطتك على 20.</p></div>
+  <span class="btn sm">اجتز ←</span>
 </a>
 
 <section aria-labelledby="home-axes">

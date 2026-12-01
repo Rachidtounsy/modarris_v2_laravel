@@ -12,6 +12,7 @@
       <a href="{{ url('prep') }}">الاستعداد للمباراة</a>
       <a href="{{ url('daily') }}">سؤال اليوم</a>
       <a href="{{ url('exams') }}">الامتحانات الرسمية</a>
+      <a href="{{ url('open-exams') }}">امتحانات مفتوحة للجميع</a>
       <a href="{{ url('generate') }}">توليد نموذج امتحان</a>
       <a href="{{ url('privacy') }}">سياسة الخصوصية</a>
       <a href="{{ url('terms') }}">شروط الاستخدام</a>

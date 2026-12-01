@@ -5,6 +5,7 @@
   $kinds = ACTIVATION_KINDS;
   $site = config('modarris.name');
   $total = count($users);
+  $base = sub_price();
 @endphp
 @if($reset)
   <div class="alert ok reset-box">
@@ -70,6 +71,7 @@
       <td data-l="الحالة"><div><span class="status {{ $u['status'] }}">{{ $labels[$u['status']] }}</span>
         @if($u['status'] === 'active' && $u['activation_kind'])<span class="tag {{ in_array($u['activation_kind'], ['gift', 'collab']) ? 'lock' : '' }}">{{ $kinds[$u['activation_kind']] ?? $u['activation_kind'] }}</span>@endif
         @if(!empty($u['partner_code']))<span class="tag" title="كود الشريك">🤝 {{ $u['partner_code'] }}</span>@endif
+        @if(!empty($u['coupon_code']))<span class="tag" title="كوبون تخفيض عام">🏷 {{ $u['coupon_code'] }}</span>@endif
         @if($u['status'] === 'pending' && $u['trial_left'] !== null) @php $tl = (int)$u['trial_left']; @endphp<span class="u-small {{ $tl > 0 ? 'good' : 'warn' }}">{{ $tl > 0 ? '🎁 تجربة: متبقي ' . ($tl >= 3600 ? intdiv($tl, 3600) . ' س ' : '') . intdiv($tl % 3600, 60) . ' د' : '🎁 انتهت التجربة' }}</span>@endif
         @if($u['status'] === 'active' && !empty($u['active_until'])) @php $al = (int)($u['act_left'] ?? 0); @endphp<span class="u-small {{ $al > 0 ? 'good' : 'bad' }}">⏱ تفعيل مؤقت: {{ $al > 0 ? 'متبقي ' . \App\Services\Admin\Activation::fullLeft($al) : 'انتهى' }}</span>
         @elseif($u['status'] === 'active' && $u['expires_at']) @php $dl = sub_days_left($u); @endphp
@@ -86,6 +88,7 @@
       <td data-l="التسجيل" class="muted">{{ casa_date($u['created_at'], 'Y/m/d') }}<span class="u-small" dir="ltr" style="text-align:right">🕒 {{ casa_date($u['created_at'], 'H:i') }}</span></td>
       <td data-l="إجراءات" class="u-act-cell"><div class="u-act">
         <form method="post">@csrf<input type="hidden" name="id" value="{{ $u['id'] }}">
+          <label class="u-small" title="المبلغ المدفوع (الثمن بعد التخفيض إن وُجد كود)">المبلغ <input type="number" name="amount" min="0" step="1" value="{{ (int)round($base * (100 - ($pcts[$u['id']] ?? 0)) / 100) }}" style="width:80px"> درهم</label>
           @if($u['status'] !== 'active')<button name="action" value="activate" class="btn sm" title="تفعيل الحساب لمدة سنة (مدفوع)" onclick="return confirm('تفعيل الحساب لمدة سنة (اشتراك مدفوع)؟')">✅ تفعيل سنة (مدفوع)</button><a class="btn sm ghost" href="{{ url('admin/trial?f=all&s=%23' . $u['id']) }}" title="منح فترة تجريبية">🎁 تجربة</a>@endif
           @if($u['status'] === 'active')<button name="action" value="renew" class="btn sm" title="تجديد سنة كاملة إضافية" onclick="return confirm('تجديد الاشتراك لسنة كاملة إضافية؟')">🔄 تجديد</button>
           <button name="action" value="disable" class="btn sm ghost" title="تعطيل الحساب">⛔ تعطيل</button>@endif
