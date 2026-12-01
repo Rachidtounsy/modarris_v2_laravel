@@ -27,9 +27,9 @@ class UserController extends Controller
 
         if ($r->query('export')) return $this->export($users, $extra);
 
-        $notify = ($id = session('notify')) ? q1('SELECT * FROM users WHERE id = ?', [$id]) : null;
+        $notify = ($id = session()->pull('notify')) ? q1('SELECT * FROM users WHERE id = ?', [$id]) : null;
         $reset = null;
-        if ($ri = session('reset_info')) { $ru = q1('SELECT * FROM users WHERE id = ?', [$ri['id']]); if ($ru) $reset = ['u' => $ru, 'pw' => $ri['pw']]; }
+        if ($ri = session()->pull('reset_info')) { $ru = q1('SELECT * FROM users WHERE id = ?', [$ri['id']]); if ($ru) $reset = ['u' => $ru, 'pw' => $ri['pw']]; }
 
         return view('admin.users', [
             'users' => $users, 'extra' => $extra, 'f' => $f, 's' => $s, 'sp' => $sp, 'nospec' => (bool)$r->query('nospec'),
@@ -101,23 +101,23 @@ class UserController extends Controller
         switch ($act) {
             case 'activate':   // اشتراك سنة (مدفوع)
                 activate_user($id, 'paid');
-                session()->flash('notify', $id);
+                session()->put('notify', $id);
                 flash('تم تفعيل حساب ' . $name . ' لمدة سنة كاملة (مدفوع)');
                 break;
             case 'activate_free':   // بلا دفع: هدية أو تعاون/شراكة
                 $kind = $r->input('kind') === 'collab' ? 'collab' : 'gift';
                 activate_user($id, $kind, 365, 0, trim((string)$r->input('note', '')));
-                session()->flash('notify', $id);
+                session()->put('notify', $id);
                 flash('تم تفعيل حساب ' . $name . ' لمدة سنة بلا دفع (' . ACTIVATION_KINDS[$kind] . ')');
                 break;
             case 'renew':
                 renew_user($id);
-                session()->flash('notify', $id);
+                session()->put('notify', $id);
                 flash('تم تجديد اشتراك ' . $name . ' لمدة سنة كاملة');
                 break;
             case 'activate_temp':   // بالدقائق
                 $m = Activation::temp($id, (int)$r->input('minutes', 0));
-                session()->flash('notify', $id);
+                session()->put('notify', $id);
                 flash('تم تفعيل حساب ' . $name . ' تفعيلا كاملا (مع الملفات) لمدة ' . $m . ' دقيقة، ثم ينتهي تلقائيا');
                 break;
             case 'disable':
@@ -127,7 +127,7 @@ class UserController extends Controller
             case 'reset':
                 $pw = new_password();
                 q('UPDATE users SET password = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $id]);
-                session()->flash('reset_info', ['id' => $id, 'pw' => $pw]);   // تُعرض مرة واحدة فقط
+                session()->put('reset_info', ['id' => $id, 'pw' => $pw]);   // تُعرض مرة واحدة فقط
                 flash('تم تجديد كلمة مرور ' . $name);
                 break;
             case 'archive':

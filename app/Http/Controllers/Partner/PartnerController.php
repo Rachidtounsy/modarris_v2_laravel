@@ -71,9 +71,9 @@ class PartnerController extends Controller
             $base$where ORDER BY u.created_at DESC, u.id DESC LIMIT " . self::PER_PAGE . ' OFFSET ' . (($page - 1) * self::PER_PAGE), $params);
         foreach ($rows as &$u) {
             $u['label'] = $this->statusLabel($u);
-            $u['phone_show'] = $p['show_phone'] ? $u['phone'] : $this->maskPhone($u['phone']);
-            unset($u['phone']);   // لا يُمرَّر الرقم الكامل للعرض إن كان مخفيا
-            if ($p['show_phone']) $u['phone_show'] = $this->rawPhone($pid, $u, $rows);
+            // الرقم الكامل فقط إن سمح المدير (show_phone) وإلا مخفي جزئيا؛ ولا يخرج الرقم الأصلي من المتحكم
+            $u['phone_show'] = $p['show_phone'] ? (string)$u['phone'] : $this->maskPhone($u['phone']);
+            unset($u['phone']);
         }
         unset($u);
         return view('partner.dashboard', [

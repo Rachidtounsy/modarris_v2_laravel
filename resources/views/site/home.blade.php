@@ -1,0 +1,68 @@
+@extends('layouts.app')
+@section('title', 'منصة تعليمية للتحضير لمباراة التعليم بالمغرب')
+@section('desc', 'منصة مُدرّس: فضاء للتربية والتعليم والتعلّم. مقالات تربوية، أسئلة QCM مصححة، الامتحانات الرسمية حسب السنوات، وموارد بيداغوجية للتحضير لمباراة التعليم بالمغرب.')
+@section('content')
+<section class="banner" aria-labelledby="home-title">
+  <div class="banner-in">
+    <div class="star" aria-hidden="true">
+      <svg viewBox="0 0 200 200" focusable="false"><g class="fill"><rect x="35" y="35" width="130" height="130"/><rect x="35" y="35" width="130" height="130" transform="rotate(45 100 100)"/></g><g class="line"><rect x="35" y="35" width="130" height="130"/><rect x="35" y="35" width="130" height="130" transform="rotate(45 100 100)"/></g></svg>
+      <span class="star-m">م</span>
+      <span class="star-name">مُدرّس</span>
+    </div>
+    <div class="banner-text">
+      <p class="kicker">منصة مُدرّس التعليمية</p>
+      <h1 id="home-title">فضاء للتربية<br>والتعليم والتعلّم</h1>
+      <div class="pills">
+        <a href="{{ url('articles') }}">مقالات تربوية</a>
+        <a href="{{ url('prep') }}">أسئلة QCM</a>
+        <a href="{{ url('exams') }}">الامتحانات الرسمية</a>
+        <a href="{{ url('articles?cat=4') }}">موارد بيداغوجية</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<a class="official-box link" href="{{ url('daily') }}">
+  <div><b>📅 سؤال اليوم</b><p class="muted small">سؤال جديد كل يوم، جاوب وتابع سلسلة أيامك المتتالية.</p></div>
+  <span class="btn sm">جاوب ←</span>
+</a>
+
+<section aria-labelledby="home-axes">
+<h2 class="h" id="home-axes">محاور الاستعداد للمباراة <span class="tag lock">🔒 للحسابات المفعلة</span></h2>
+<div class="grid">
+@foreach($sections as $s)
+  <a class="card sec" href="{{ url('section/' . $s['id']) }}">
+    <h3>{{ $s['name'] }}</h3>
+    <p>{{ $s['description'] }}</p>
+    <span class="muted">{{ $stats->questions((int)$s['id']) }} سؤال · {{ $stats->childCount((int)$s['id']) }} أقسام فرعية</span>
+  </a>
+@endforeach
+</div>
+</section>
+
+<section aria-labelledby="home-articles">
+<h2 class="h" id="home-articles">آخر المقالات والموارد</h2>
+<div class="chips" role="list" aria-label="تصنيفات المقالات">
+  @foreach($cats as $c)<a role="listitem" href="{{ url('articles?cat=' . $c['id']) }}">{{ $c['name'] }} <small>{{ $c['n'] }}</small></a>@endforeach
+</div>
+<div class="grid">
+@foreach($articles as $a)
+  @if($a['attachment'] && is_image($a['attachment']))
+  <a class="card img-card" href="{{ url('article/' . $a['id']) }}">
+    <img class="ic-bg" src="{{ url('uploads/' . rawurlencode($a['attachment'])) }}" alt="{{ $a['title'] }}" loading="lazy" decoding="async">
+    @if($a['cat'])<span class="tag">{{ $a['cat'] }}</span>@endif
+    <div class="ic-txt"><span class="ic-date">{{ fdate($a['created_at']) }}</span><h3>{{ $a['title'] }}</h3></div>
+  </a>
+  @else
+  <a class="card" href="{{ url('article/' . $a['id']) }}">
+    @if($a['cat'])<span class="tag">{{ $a['cat'] }}</span>@endif
+    <h3>{{ $a['title'] }}</h3>
+    <p>{{ excerpt($a['content']) }}</p>
+    <span class="muted">{{ fdate($a['created_at']) }}{{ $a['attachment'] ? ' · 📎 ملف مرفق' : '' }}</span>
+  </a>
+  @endif
+@endforeach
+</div>
+@if(!$articles)<p class="muted">لا توجد مقالات بعد.</p>@endif
+</section>
+@endsection

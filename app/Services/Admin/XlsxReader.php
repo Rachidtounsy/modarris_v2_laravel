@@ -27,7 +27,7 @@ class XlsxReader
             foreach ($sx->si as $si) {
                 $t = '';
                 if (isset($si->t)) $t = (string)$si->t;
-                else foreach ($si->r as $r) $t .= (string)$r->t;
+                elseif (isset($si->r)) foreach ($si->r as $r) $t .= (string)$r->t;
                 $ss[] = $t;
             }
         }
@@ -45,7 +45,7 @@ class XlsxReader
                 elseif ($t === 'inlineStr') {
                     $v = '';
                     if (isset($c->is->t)) $v = (string)$c->is->t;
-                    else foreach ($c->is->r as $rr) $v .= (string)$rr->t;
+                    elseif (isset($c->is->r)) foreach ($c->is->r as $rr) $v .= (string)$rr->t;   // خلية فارغة: بلا شيء
                 } else $v = (string)$c->v;
                 $r[$i] = $v;
             }
