@@ -1,0 +1,37 @@
+/* لوحة التحكم: شريط جانبي عمودي (يمين في RTL) + شريط علوي */
+body.adm{background:#f1f4f2;min-height:100vh}
+.adm-side{position:fixed;inset-block:0;inset-inline-start:0;width:264px;background:#0f3a31;color:#d9e6e1;display:flex;flex-direction:column;z-index:50;overflow-y:auto;box-shadow:-4px 0 18px rgba(0,0,0,.08)}
+.adm-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.adm-brand .mark{width:38px;height:38px;flex:0 0 38px}
+.adm-brand span{display:flex;flex-direction:column;line-height:1.2}
+.adm-brand b{font-size:1.1rem}.adm-brand small{color:#d8b25a;font-size:.72rem;letter-spacing:.04em}
+.adm-nav{padding:8px 10px;flex:1}
+.adm-group{margin:10px 0 4px}
+.adm-label{font-size:.7rem;color:#8fb0a6;padding:6px 10px;letter-spacing:.06em}
+.adm-side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#d9e6e1;font-size:.92rem;margin:1px 0;transition:background .15s}
+.adm-side a .ic{width:22px;text-align:center;font-size:1.05rem}
+.adm-side a .tx{flex:1}
+.adm-side a:hover{background:rgba(255,255,255,.07);color:#fff}
+.adm-side a.on{background:#c8962e;color:#1b2a26;font-weight:700}
+.adm-side .badge{background:#e04a3f;color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:700}
+.adm-foot{padding:10px;border-top:1px solid rgba(255,255,255,.08)}
+.adm-main{margin-inline-start:264px}
+.adm-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid #e3e9e6;padding:12px 26px}
+.adm-top h1{font-size:1.25rem;margin:0;flex:1}
+.adm-user{font-size:.9rem}
+.adm-burger{display:none;font-size:1.5rem;cursor:pointer;line-height:1;padding:4px 8px;border-radius:8px}
+.adm-content{padding:24px 26px 60px;max-width:1500px}
+.adm-overlay{display:none}
+/* البطاقات والجداول داخل اللوحة */
+.adm-content .box,.adm-content .card{background:#fff;border-radius:14px}
+.adm-content table{background:#fff}
+@media (max-width:980px){
+  .adm-side{transform:translateX(100%);transition:transform .2s}
+  [dir=rtl] .adm-side{transform:translateX(100%)}
+  .adm-main{margin-inline-start:0}
+  .adm-burger{display:block}
+  #adm-toggle:checked ~ .adm-side{transform:none}
+  #adm-toggle:checked ~ .adm-overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+  .adm-content{padding:16px 14px 50px}
+  .adm-top{padding:10px 14px}.adm-user{display:none}
+}
