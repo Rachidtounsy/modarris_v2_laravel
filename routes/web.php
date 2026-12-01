@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
  * المسارات مقسّمة على ملفات بحسب المجال. كل ملف يعرّف مساراته ومتحكماته (App\Http\Controllers\...).
  * روابط النسخة القديمة (*.php) تُحوَّل بـ 301 إلى الروابط الجديدة حفاظا على الفهرسة (SEO).
  */
-foreach (['public', 'account', 'library', 'articles', 'quiz', 'partner', 'admin', 'admin_content'] as $f) {
+foreach (['public', 'account', 'library', 'articles', 'quiz', 'partner', 'admin', 'admin_content', 'admin_new'] as $f) {
     if (is_file(base_path("routes/{$f}.php"))) require base_path("routes/{$f}.php");
 }
 

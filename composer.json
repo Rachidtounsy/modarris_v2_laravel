@@ -29,7 +29,9 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Support/helpers.php"
+            "app/Support/helpers.php",
+            "app/Support/xlsx.php",
+            "app/Support/generator.php"
         ]
     },
     "autoload-dev": {

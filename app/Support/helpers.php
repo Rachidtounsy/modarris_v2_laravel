@@ -89,6 +89,7 @@ function social_links(): array {
     $out = []; foreach ($keys as $k) $out[$k] = social($k);
     return $out;
 }
+function sub_price(): int { return (int)site_setting('subscription_price', (string)config('modarris.subscription_price')); }
 function admin_whatsapp(): string { return preg_replace('/\D/', '', social('whatsapp_number')) ?: config('modarris.admin_whatsapp'); }
 function wa_phone($p) {
     $p = preg_replace('/\D/', '', (string)$p);
@@ -219,7 +220,7 @@ function sweep_expired_offers() {
 const ACTIVATION_KINDS = ['paid' => 'اشتراك مدفوع', 'gift' => 'هدية', 'collab' => 'تعاون / شراكة', 'offer' => 'عرض محدود', 'trial' => 'تفعيل مؤقت'];
 function activate_user(int $id, string $kind = 'paid', int $days = 365, ?float $amount = null, string $note = ''): void {
     $by = Ctx::$user['id'] ?? null;
-    if ($amount === null) $amount = $kind === 'paid' ? (float)config('modarris.subscription_price') : 0.0;
+    if ($amount === null) $amount = $kind === 'paid' ? (float)sub_price() : 0.0;
     $u = q1('SELECT partner_id FROM users WHERE id = ?', [$id]);
     q("UPDATE users SET status='active', activated_at=NOW(), active_until=NULL, expires_at=DATE_ADD(CURDATE(), INTERVAL ? DAY), activation_kind=?, activation_note=?, archived_at=NULL WHERE id=?", [$days, $kind, mb_substr($note, 0, 255), $id]);
     q('INSERT INTO activations (user_id, kind, amount, partner_id, note, by_user) VALUES (?,?,?,?,?,?)', [$id, $kind, $amount, $u['partner_id'] ?? null, mb_substr($note, 0, 255), $by]);
@@ -228,7 +229,7 @@ function renew_user(int $id, int $days = 365, ?float $amount = null, string $not
     $base = qv("SELECT CASE WHEN expires_at IS NOT NULL AND expires_at > CURDATE() THEN expires_at ELSE CURDATE() END FROM users WHERE id = ?", [$id]);
     $by = Ctx::$user['id'] ?? null; $u = q1('SELECT partner_id, activation_kind FROM users WHERE id = ?', [$id]);
     $kind = ($u['activation_kind'] ?? 'paid') ?: 'paid';
-    if ($amount === null) $amount = $kind === 'paid' ? (float)config('modarris.subscription_price') : 0.0;
+    if ($amount === null) $amount = $kind === 'paid' ? (float)sub_price() : 0.0;
     q("UPDATE users SET status='active', active_until=NULL, expires_at=DATE_ADD(?, INTERVAL ? DAY), activation_kind=?, archived_at=NULL WHERE id=?", [$base, $days, $kind, $id]);
     q('INSERT INTO activations (user_id, kind, amount, partner_id, note, by_user) VALUES (?,?,?,?,?,?)', [$id, $kind, $amount, $u['partner_id'] ?? null, mb_substr($note ?: 'تجديد', 0, 255), $by]);
 }
