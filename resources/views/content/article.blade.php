@@ -17,7 +17,7 @@
   @if($img)
     <figure class="art-img"><a href="{{ $img }}" target="_blank"><img src="{{ $img }}" alt="{{ $a['title'] }}"></a></figure>
   @endif
-  <div class="content">{!! nl2br(e($a['content'])) !!}</div>
+  <div class="content">{!! linkify($a['content']) !!}</div>
   @if($a['attachment'] && !is_image($a['attachment']))
     @php $au = url('uploads/' . rawurlencode($a['attachment'])); @endphp
     <div class="attach">

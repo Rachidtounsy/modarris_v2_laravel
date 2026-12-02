@@ -334,3 +334,5 @@ nav a{padding:8px 9px;font-size:.95rem}
 @media (max-width:1250px){nav a{padding:12px 10px;font-size:1rem}}
 
 .foot-links .yt svg{background:#f00;color:#fff;border-radius:6px;padding:2px}
+.content a.alink{color:var(--pri);font-weight:600;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere}
+.content a.alink:hover{color:var(--acc)}
