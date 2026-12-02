@@ -3,8 +3,8 @@
 @section('admin')
 @php
   $x = $c['x'];
-  $n = fn($v) => number_format((float)$v, 0, '.', ' ');
-  $money = fn($v) => number_format((float)$v, 0, '.', ' ') . ' درهم';
+  $n = fn($v) => number_format((float)$v, 0, '.', ',');
+  $money = fn($v) => number_format((float)$v, 0, '.', ',') . ' درهم';
   $fmax = max(1, $funnel['reg']);
   $badge = ['none' => ['بلا مشتركين', 'bad'], 'low' => ['قليل', 'warn'], 'strong' => ['قوي', 'good']];
   $site = config('modarris.name');

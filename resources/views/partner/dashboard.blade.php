@@ -3,7 +3,7 @@
 @section('noindex', '1')
 @section('content')
 @php
-  $nf = fn($n) => number_format((float)$n, 2, '.', ' ');
+  $nf = fn($n) => number_format((float)$n, 2, '.', ',');
   $qsArr = fn($extra = []) => url('partner') . '?' . http_build_query(array_filter(array_merge(['q' => $qs, 'status' => $st], $extra), fn($v) => $v !== '' && $v !== null));
 @endphp
 <div class="head-row">
