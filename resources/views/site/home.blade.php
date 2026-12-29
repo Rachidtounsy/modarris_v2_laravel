@@ -12,6 +12,7 @@
     <div class="banner-text">
       <p class="kicker">منصة مُدرّس التعليمية</p>
       <h1 id="home-title">فضاء للتربية<br>والتعليم والتعلّم</h1>
+      <p class="banner-cta"><a class="btn big" href="{{ url('free-test') }}">🎁 ابدأ اختبارا مجانيا</a> <a class="btn big line app-hide" href="{{ url('app') }}">📲 حمّل التطبيق</a></p>
       <div class="pills">
         <a href="{{ url('articles') }}">مقالات تربوية</a>
         <a href="{{ url('prep') }}">أسئلة QCM</a>

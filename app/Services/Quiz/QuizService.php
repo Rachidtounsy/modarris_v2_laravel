@@ -39,6 +39,15 @@ class QuizService
         return $tok;
     }
 
+    /** يضيف اسم الاختبار ومدته إلى المخزّن في الجلسة (لمتابعته بعد تحديث الصفحة) */
+    public static function describe(string $tok, string $name, int $minutes): void
+    {
+        $all = (array)session('quizzes', []);
+        if (!isset($all[$tok])) return;
+        $all[$tok] += ['name' => $name, 'minutes' => $minutes];
+        session(['quizzes' => $all]);
+    }
+
     public static function pending(string $tok): ?array
     {
         $all = (array)session('quizzes', []);

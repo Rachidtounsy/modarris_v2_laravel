@@ -19,6 +19,7 @@ class QuizController extends Controller
         $q = (string)$r->query('mode', '');
         $mode = in_array($q, self::MODES, true) ? $q : 'train';
         $m = sections_map();
+        if ($again = $this->resume((string)$r->query('r', ''), $mode, $id, $m)) return $again;
         $parts = []; $gen = [];
         $in = '0';
         if ($mode === 'review') {   // مراجعة الأخطاء: أسئلة كانت آخر إجابة عنها خاطئة
@@ -66,9 +67,30 @@ class QuizController extends Controller
             'free' => 'الاختبار المجاني — علوم التربية والديداكتيك العام',
             default => $m[$id]['name'],
         };
+        QuizService::describe($tok, $qname, $minutes);
+        return $this->play($tok, $mode, (int)$id, $questions, $parts, $minutes, $qname, $m);
+    }
+
+    private function play(string $tok, string $mode, int $id, array $questions, array $parts, int $minutes, string $qname, array $m)
+    {
         $title = ['train' => 'تدريب: ', 'exam' => 'اختبار: ', 'official' => 'امتحان: '][$mode] ?? '';
+        $byId = in_array($mode, ['train', 'exam', 'official'], true);
+        $resume = 'quiz?' . http_build_query(($byId ? ['id' => $id] : []) + ['mode' => $mode, 'r' => $tok]);
         return view('quiz.play', ['mode' => $mode, 'id' => $id, 'tok' => $tok, 'questions' => $questions, 'parts' => $parts, 'minutes' => $minutes,
-            'qname' => $qname, 'title' => $title . $qname, 'm' => $m]);
+            'qname' => $qname, 'title' => $title . $qname, 'm' => $m, 'resume' => $resume]);
+    }
+
+    /**
+     * متابعة اختبار لم يُصحَّح بعد (تحديث الصفحة أو الرجوع إليها): نفس الأسئلة بنفس الترتيب.
+     * النوع والقسم في الرابط يجب أن يطابقا المخزّن في الجلسة، لأن حارس الصفحة يعتمد على الرابط.
+     */
+    private function resume(string $tok, string $mode, int $id, array $m)
+    {
+        $p = $tok !== '' ? QuizService::pending($tok) : null;
+        if (!$p || !isset($p['name']) || $p['mode'] !== $mode) return null;
+        if (in_array($mode, ['train', 'exam', 'official'], true) && ((int)$p['sid'] !== $id || !isset($m[$id]) || !section_visible($id))) return null;
+        $questions = QuizService::loadQuestions($p['qids']);
+        return $questions ? $this->play($tok, $mode, (int)$p['sid'], $questions, $p['parts'], (int)$p['minutes'], $p['name'], $m) : null;
     }
 
     /* ================= التصحيح ================= */
@@ -101,6 +123,6 @@ class QuizController extends Controller
         $locked = $mode === 'official' && !is_active() && \App\Services\Quiz\OpenExams::is((int)$quiz['sid']);
         $wrong = $total - $score;
         if ($locked) $questions = [];
-        return view('quiz.result', compact('questions', 'score', 'total', 'pct', 's', 'mode', 'again', 'parts', 'locked', 'wrong'));
+        return view('quiz.result', compact('questions', 'score', 'total', 'pct', 's', 'mode', 'again', 'parts', 'locked', 'wrong', 'tok') + ['sid' => (int)$quiz['sid']]);
     }
 }

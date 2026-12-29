@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\AppController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PwaController;
@@ -9,6 +10,9 @@ use Illuminate\Support\Facades\Route;
 /* الصفحات العامة + ملفات SEO/PWA */
 Route::get('/', [HomeController::class, 'index'])->name('site.home');
 Route::get('about', [PageController::class, 'about'])->name('site.about');
+Route::get('app', [AppController::class, 'show'])->name('site.app');
+Route::get('app/download', [AppController::class, 'download'])->name('site.app.download');
+Route::get('.well-known/assetlinks.json', [AppController::class, 'assetLinks'])->name('site.assetlinks');
 Route::get('privacy', [PageController::class, 'privacy'])->name('site.privacy');
 Route::get('terms', [PageController::class, 'terms'])->name('site.terms');
 Route::get('offline', [PageController::class, 'offline'])->name('site.offline');

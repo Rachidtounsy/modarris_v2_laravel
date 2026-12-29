@@ -17,6 +17,14 @@
       <a class="btn" href="{{ url($again) }}">{{ in_array($mode, ['official', 'free']) ? 'إعادة الامتحان' : ($mode === 'generated' ? 'توليد نموذج جديد' : 'أسئلة جديدة') }}</a>
       @if($mode === 'free')<a class="btn ghost" href="{{ url('free-test') }}">صفحة الاختبار المجاني</a>@elseif(!empty($locked))<a class="btn ghost" href="{{ url('open-exams') }}">امتحانات مفتوحة أخرى</a>@else<a class="btn ghost" href="{{ url('results') }}">كل نتائجي</a>@endif
     </div>
+    @if(!in_array($mode, ['train', 'review']))
+      @php
+        $shareName = $mode === 'free' ? 'الاختبار المجاني' : ($mode === 'generated' ? 'نموذج امتحان مولّد' : $s['name']);
+        $shareUrl = $mode === 'free' ? url('free-test') : ($mode === 'official' && \App\Services\Quiz\OpenExams::is($sid) ? url('open-exams/go/' . $sid) : url('open-exams'));
+        $shareTxt = '🎯 حصلت على ' . note20($score, $total) . "/20 في «{$shareName}» على منصة " . config('modarris.name') . ".\nهل تستطيع تجاوز نقطتي؟ جرّب من هنا 👇\n" . $shareUrl;
+      @endphp
+      <p style="margin:16px 0 0"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ rawurlencode($shareTxt) }}">📤 شارك نتيجتك وتحدَّ أصدقاءك</a></p>
+    @endif
   </div>
   @if(!empty($locked))
   <div class="box center">
@@ -42,4 +50,12 @@
     </div>
   @endforeach
   @endif
+@push('scripts')
+<script>
+try {
+  localStorage.removeItem('mq:' + @json($tok));
+  if ((localStorage.getItem('mq:last') || '').includes(@json($tok))) localStorage.removeItem('mq:last');
+} catch (e) {}
+</script>
+@endpush
 @endsection

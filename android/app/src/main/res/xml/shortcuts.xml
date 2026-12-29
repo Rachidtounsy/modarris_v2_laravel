@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="daily" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/s_daily">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="net.modarris.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://modarris.net/daily" />
+    </shortcut>
+    <shortcut android:shortcutId="exams" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/s_exams">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="net.modarris.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://modarris.net/exams" />
+    </shortcut>
+    <shortcut android:shortcutId="free" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/s_free">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="net.modarris.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://modarris.net/free-test" />
+    </shortcut>
+</shortcuts>

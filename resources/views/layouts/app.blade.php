@@ -34,7 +34,7 @@
 <link rel="apple-touch-icon" href="{{ asset('assets/icons/apple-touch-icon.png') }}">
 <link rel="preload" href="{{ asset('assets/fonts/tajawal-arabic-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('assets/fonts.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/style.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/style.css') }}?v={{ @filemtime(public_path('assets/style.css')) }}">
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => [
     ['@type' => 'Organization', '@id' => url('/') . '#org', 'name' => $siteName . ' | ' . $siteEn, 'url' => url('/'), 'logo' => asset('assets/icons/icon-512.png'), 'sameAs' => $sameAs],
     ['@type' => 'WebSite', '@id' => url('/') . '#site', 'url' => url('/'), 'name' => $siteName . ' | ' . $siteEn, 'inLanguage' => 'ar-MA', 'publisher' => ['@id' => url('/') . '#org']],
@@ -99,6 +99,21 @@ fbq('init','{{ $px }}');fbq('track','PageView');
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('{{ url('sw.js') }}', {scope: '/'}).catch(function(){});
 </script>
+@if($USER && !request()->is('quiz'))
+<script>
+// تذكير باختبار بدأه المستخدم ولم ينهه (خلال آخر 48 ساعة)
+try {
+  const l = JSON.parse(localStorage.getItem('mq:last') || 'null');
+  if (l && l.u === {{ (int)$USER['id'] }} && Date.now() - l.t < 1728e5 && l.url.startsWith(location.origin + '/')) {
+    const b = document.createElement('div'), x = document.createElement('button'), a = document.createElement('a');
+    b.className = 'alert info resume-bar'; b.append('📝 لم تكمل: ' + l.name + ' ');
+    a.className = 'btn sm'; a.href = l.url; a.textContent = 'تابع من حيث توقفت';
+    x.type = 'button'; x.className = 'btn sm ghost'; x.textContent = 'تجاهل'; x.onclick = () => { localStorage.removeItem('mq:last'); b.remove(); };
+    b.append(a, ' ', x); document.getElementById('main').prepend(b);
+  }
+} catch (e) {}
+</script>
+@endif
 @stack('scripts')
 </body>
 </html>

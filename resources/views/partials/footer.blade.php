@@ -7,6 +7,7 @@
     <div class="foot-links">
       <b class="foot-title">روابط</b>
       <a href="{{ url('about') }}">لماذا مُدرّس؟</a>
+      <a class="app-hide" href="{{ url('app') }}">📲 حمّل تطبيق مُدرّس</a>
       <a href="{{ url('library') }}">المكتبة</a>
       <a href="{{ url('articles') }}">المقالات والموارد</a>
       <a href="{{ url('prep') }}">الاستعداد للمباراة</a>

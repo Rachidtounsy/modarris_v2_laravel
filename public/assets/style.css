@@ -339,3 +339,17 @@ nav a{padding:8px 9px;font-size:.95rem}
 
 /* اللوائح الطويلة (المكتبة والامتحانات): لا يُرسم إلا ما يقترب من الشاشة */
 .lib-card,.exam-card{content-visibility:auto;contain-intrinsic-size:auto 260px}
+
+/* زر البداية في البانر + إخفاء دعوة التحميل داخل التطبيق نفسه */
+.banner-cta{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.banner-cta .btn{background:var(--gold);color:#fff;padding:13px 24px}
+.banner-cta .btn.line{background:transparent;box-shadow:inset 0 0 0 1.5px var(--cream);color:var(--cream)}
+@media (max-width:860px){
+  .banner-cta{justify-content:center}
+  .banner-in{gap:16px;padding:24px 16px 28px}
+  .star{width:132px}
+  .star-m{font-size:3.9rem;margin-top:-28px}
+  .star-name{font-size:1.25rem}
+  .banner h1{font-size:1.9rem;margin-bottom:16px}
+}
+@media (display-mode:standalone){.app-hide{display:none!important}}

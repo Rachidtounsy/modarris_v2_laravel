@@ -19,9 +19,10 @@ class PwaController extends Controller
         // الصفحات الشخصية (الحساب، الاختبارات...) تُجلب دائما من الشبكة ولا تُخزَّن أبدا.
         $b = $this->base();
         $ver = 'v2-' . substr(md5((string)@filemtime(public_path('assets/style.css')) . (string)@filemtime(public_path('assets/fonts.css'))), 0, 8);
+        $css = json_encode('assets/style.css?v=' . @filemtime(public_path('assets/style.css')), JSON_UNESCAPED_SLASHES);   // نفس رابط القالب
         $js = 'const CACHE = ' . json_encode('modarris-' . $ver) . ";\n"
             . 'const BASE = ' . json_encode($b) . ";\n"
-            . "const PRECACHE = [BASE + 'offline', BASE + 'assets/style.css', BASE + 'assets/fonts.css', BASE + 'assets/logo.svg', BASE + 'assets/icons/icon-192.png'];\n"
+            . "const PRECACHE = [BASE + 'offline', BASE + $css, BASE + 'assets/fonts.css', BASE + 'assets/logo.svg', BASE + 'assets/icons/icon-192.png'];\n"
             . <<<'JS'
 
 self.addEventListener('install', e => {

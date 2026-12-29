@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+// مفتاح التوقيع خارج المستودع: مسار الملف في المتغير MODARRIS_KEYSTORE_PROPERTIES
+def ks = new Properties()
+def ksPath = System.getenv('MODARRIS_KEYSTORE_PROPERTIES')
+if (ksPath) file(ksPath).withInputStream { ks.load(it) }
+
+android {
+    namespace 'net.modarris.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'net.modarris.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['storePassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (ksPath) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4' }

@@ -30,6 +30,7 @@ class Sitemap
         $page = fn(string $view) => ($f = resource_path('views/site/' . $view . '.blade.php')) && is_file($f) ? date('Y-m-d', filemtime($f)) : null;
         $out[] = ['loc' => rtrim(url('/'), '/') . '/', 'lastmod' => $latestArticle ?: null];
         $add('about', $page('about'));
+        $add('app', $page('app'));
         $add('articles', $latestArticle);
         $add('library', self::d(qv("SELECT MAX(created_at) FROM library_docs WHERE access = 'public'")));
         $add('exams');
