@@ -9,7 +9,7 @@ use App\Services\Site\Schema;
 class AppController extends Controller
 {
     public const PACKAGE = 'net.modarris.app';
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
     /** بصمة مفتاح التوقيع. عند النشر في Google Play تُضاف بصمة Play App Signing إلى اللائحة. */
     public const FINGERPRINTS = ['C8:44:B5:F1:DE:C0:91:96:4D:4C:01:41:C4:08:66:48:7A:AE:E6:8D:08:A6:10:54:E8:9C:48:2A:D0:AB:D5:90'];
 

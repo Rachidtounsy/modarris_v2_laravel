@@ -4,6 +4,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar">
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
@@ -29,6 +30,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="modarris.net" />
             </intent-filter>
+        </activity>
+
+        <!-- إلزامية: المكتبة تفعّل هذه الشاشة أو تعطّلها عند كل فتح، وغيابها من هذا الملف يوقف التطبيق -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://modarris.net/" />
         </activity>
 
         <provider
