@@ -64,7 +64,7 @@
 @foreach($articles as $a)
   @if($a['attachment'] && is_image($a['attachment']))
   <a class="card img-card" href="{{ url('article/' . $a['id']) }}">
-    <img class="ic-bg" src="{{ url('uploads/' . rawurlencode($a['attachment'])) }}" alt="{{ $a['title'] }}" loading="lazy" decoding="async">
+    <img class="ic-bg" src="{{ url('uploads/' . rawurlencode($a['attachment'])) }}?thumb=1" alt="{{ $a['title'] }}" loading="lazy" decoding="async">
     @if($a['cat'])<span class="tag">{{ $a['cat'] }}</span>@endif
     <div class="ic-txt"><span class="ic-date">{{ fdate($a['created_at']) }}</span><h3>{{ $a['title'] }}</h3></div>
   </a>

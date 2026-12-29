@@ -21,7 +21,7 @@
   @php $when = $a['publish_at'] ?: $a['created_at']; @endphp
   @if($a['attachment'] && is_image($a['attachment']))
   <a class="card img-card" href="{{ url('article/' . $a['id']) }}">
-    <img class="ic-bg" src="{{ url('uploads/' . rawurlencode($a['attachment'])) }}" alt="{{ $a['title'] }}" loading="lazy">
+    <img class="ic-bg" src="{{ url('uploads/' . rawurlencode($a['attachment'])) }}?thumb=1" alt="{{ $a['title'] }}" loading="lazy">
     @if($a['cat'])<span class="tag">{{ $a['cat'] }}</span>@endif
     <div class="ic-txt"><span class="ic-date">{{ fdate($when) }}@if($a['scheduled']) · <span class="tag">⏰ مجدول</span>@endif</span><h3>{{ $a['title'] }}</h3></div>
   </a>

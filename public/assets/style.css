@@ -336,3 +336,6 @@ nav a{padding:8px 9px;font-size:.95rem}
 .foot-links .yt svg{background:#f00;color:#fff;border-radius:6px;padding:2px}
 .content a.alink{color:var(--pri);font-weight:600;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere}
 .content a.alink:hover{color:var(--acc)}
+
+/* اللوائح الطويلة (المكتبة والامتحانات): لا يُرسم إلا ما يقترب من الشاشة */
+.lib-card,.exam-card{content-visibility:auto;contain-intrinsic-size:auto 260px}

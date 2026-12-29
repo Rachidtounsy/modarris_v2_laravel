@@ -65,6 +65,32 @@ class ArticleController extends Controller
         $types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'pdf' => 'application/pdf',
             'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
         if (!isset($types[$ext])) abort(404);   // لا نخدم إلا الأنواع الآمنة المعروفة
+        // بطاقات المقالات تطلب ?thumb=1: نسخة WebP مصغّرة تُولَّد مرة واحدة ثم تُخدم من التخزين
+        if ($r->query('thumb') && in_array($ext, ['jpg', 'jpeg', 'png'], true) && ($t = $this->thumb($path)))
+            return response()->file($t, ['Content-Type' => 'image/webp', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=2592000']);
         return response()->file($path, ['Content-Type' => $types[$ext], 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=86400']);
+    }
+
+    /** مسار النسخة المصغّرة (عرض 800 بكسل)، أو null عند التعذر فتُخدم الصورة الأصلية */
+    private function thumb(string $path): ?string
+    {
+        if (!function_exists('imagewebp')) return null;
+        $dir = storage_path('app/thumbs');
+        $out = $dir . '/' . md5(basename($path) . filemtime($path) . filesize($path)) . '.webp';
+        if (is_file($out)) return $out;
+        try {
+            $info = getimagesize($path);
+            if (!$info || $info[0] * $info[1] > 12000000) return null;   // صورة ضخمة: لا نستهلك ذاكرة الاستضافة
+            $src = $info[2] === IMAGETYPE_PNG ? imagecreatefrompng($path) : ($info[2] === IMAGETYPE_JPEG ? imagecreatefromjpeg($path) : false);
+            if (!$src) return null;
+            if (!imageistruecolor($src)) imagepalettetotruecolor($src);
+            $img = $info[0] > 800 ? imagescale($src, 800) : $src;
+            if (!$img) return null;
+            imagesavealpha($img, true);
+            if (!is_dir($dir)) @mkdir($dir, 0775, true);
+            $tmp = $out . '.' . bin2hex(random_bytes(4));
+            if (!imagewebp($img, $tmp, 80) || !filesize($tmp)) { @unlink($tmp); return null; }
+            return rename($tmp, $out) ? $out : null;
+        } catch (\Throwable $e) { return null; }
     }
 }
